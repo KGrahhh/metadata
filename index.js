@@ -1,20 +1,40 @@
-var express = require('express');
-var cors = require('cors');
-require('dotenv').config()
 
-var app = express();
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const multer = require('multer');
+
+const app = express();
+const port = process.env.PORT || 3000;
+
+const storage = multer.memoryStorage();
+const upload = multer({ storage: storage });
 
 app.use(cors());
-app.use('/public', express.static(process.cwd() + '/public'));
+app.use(express.static('public'));
 
-app.get('/', function (req, res) {
-  res.sendFile(process.cwd() + '/views/index.html');
+app.get('/', (req, res) => {
+res.sendFile(process.cwd() + '/views/index.html');
 });
 
+app.post('/api/fileanalyse', upload.single('upfile'), (req, res) => {
+if (!req.file) {
+return res.status(400).json({ error: 'No file uploaded' });
+}
 
+const file = req.file;
+res.json({
+name: file.originalname,
+type: file.mimetype,
+size: file.size
+});
+});
 
+// 404
+app.use((req, res) => {
+res.status(404).type('txt').send('Not Found');
+});
 
-const port = process.env.PORT || 3000;
-app.listen(port, function () {
-  console.log('Your app is listening on port ' + port)
+app.listen(port, () => {
+console.log(`Listening on port ${port}`);
 });
